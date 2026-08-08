@@ -10,8 +10,8 @@ from app.api import health, upload, fit, recommend, explain, validate, auth, bra
 app = FastAPI(title=settings.project_name)
 
 # Mount static uploads directory for serving product images
-os.makedirs("uploads", exist_ok=True)
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+os.makedirs(settings.upload_dir, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 # Middleware
 app.add_middleware(
