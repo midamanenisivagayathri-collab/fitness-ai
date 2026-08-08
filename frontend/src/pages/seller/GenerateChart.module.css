@@ -1,0 +1,186 @@
+.container {
+  padding: var(--spacing-8);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: var(--spacing-8);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  color: var(--color-secondary);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-8);
+}
+
+.section {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-6);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--spacing-6);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-lg);
+  color: var(--color-secondary);
+  margin-bottom: var(--spacing-4);
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border-light);
+  padding-bottom: var(--spacing-2);
+}
+
+.inputGroup {
+  margin-bottom: var(--spacing-4);
+}
+
+.label {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-1);
+  font-weight: 500;
+}
+
+.input, .select {
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  transition: all var(--transition-fast);
+}
+
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.uploadArea {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-6);
+  text-align: center;
+  background: var(--color-bg-base);
+  cursor: pointer;
+  margin-bottom: var(--spacing-4);
+  transition: all var(--transition-fast);
+}
+
+.uploadArea:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.generateBtn {
+  background: var(--color-primary);
+  color: white;
+  width: 100%;
+  padding: var(--spacing-4);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: var(--font-size-lg);
+  margin-top: var(--spacing-4);
+  transition: all var(--transition-fast);
+}
+
+.generateBtn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.generateBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* AI Generation View */
+.aiView {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-primary-light);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-8);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.stageList {
+  text-align: left;
+  max-width: 400px;
+  margin: 0 auto var(--spacing-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.stageItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  color: var(--color-text-secondary);
+}
+
+.stageActive {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.stageDone {
+  color: var(--color-success);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-primary-light);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.generatedChart {
+  margin-top: var(--spacing-8);
+  text-align: left;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--spacing-6);
+}
+
+.table th, .table td {
+  padding: var(--spacing-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.table th {
+  background: var(--color-bg-base);
+  font-weight: 600;
+}
+
+.aiNotes {
+  background: var(--color-primary-light);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  color: var(--color-secondary);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 768px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+}

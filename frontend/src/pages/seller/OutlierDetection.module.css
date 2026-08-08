@@ -1,0 +1,86 @@
+.container {
+  padding: var(--spacing-8);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: var(--spacing-8);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  color: var(--color-secondary);
+}
+
+.alertCard {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-6);
+  margin-bottom: var(--spacing-6);
+  box-shadow: var(--shadow-sm);
+}
+
+.alertHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+  color: var(--color-danger);
+}
+
+.alertTitle {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.skuInfo {
+  font-family: var(--font-mono);
+  background: var(--color-bg-base);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  display: inline-block;
+  margin-bottom: var(--spacing-4);
+}
+
+.problem {
+  font-size: var(--font-size-lg);
+  color: var(--color-secondary);
+  margin-bottom: var(--spacing-4);
+}
+
+.comparison {
+  display: flex;
+  gap: var(--spacing-8);
+  margin-bottom: var(--spacing-6);
+  background: var(--color-danger-light);
+  padding: var(--spacing-4);
+  border-radius: var(--radius-md);
+}
+
+.compCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.compLabel {
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.compValue {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-secondary);
+}
+
+.recommendation {
+  font-weight: 500;
+  color: var(--color-text-primary);
+  border-left: 4px solid var(--color-warning);
+  padding-left: var(--spacing-4);
+}
