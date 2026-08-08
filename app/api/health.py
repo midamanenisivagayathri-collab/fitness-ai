@@ -1,0 +1,23 @@
+from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import text
+from app.database import get_db
+import sqlalchemy.exc
+
+router = APIRouter()
+
+@router.get("/health")
+async def health_check(db: AsyncSession = Depends(get_db)):
+    try:
+        await db.execute(text("SELECT 1"))
+        return {"status": "ok", "database": "connected"}
+    except (sqlalchemy.exc.OperationalError, Exception) as e:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "success": False,
+                "message": "Database unavailable",
+                "error_code": "DATABASE_CONNECTION_ERROR"
+            }
+        )
