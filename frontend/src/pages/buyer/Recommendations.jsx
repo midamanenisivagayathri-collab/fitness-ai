@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, ShieldCheck, Activity, ArrowLeft, ShoppingBag, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { submitFeedback } from '../../lib/api';
 import styles from './Recommendations.module.css';
 
 const Recommendations = () => {
@@ -37,18 +38,9 @@ const Recommendations = () => {
         returned: rating === 'down'
       };
 
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/buyer/products/feedback`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(fbData)
-      });
-
-      if (res.ok) {
-        setFeedbackGiven(true);
-        setTimeout(() => navigate('/buyer'), 3000);
-      } else {
-        throw new Error('Failed to submit feedback');
-      }
+      await submitFeedback(fbData);
+      setFeedbackGiven(true);
+      setTimeout(() => navigate('/buyer'), 3000);
     } catch (err) {
       console.error(err);
       alert('Could not submit feedback.');

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Lightbulb } from 'lucide-react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { getSellerMetrics } from '../../lib/api';
 import styles from './ReturnAnalytics.module.css';
 
 const COLORS = ['#d946ef', '#8b5cf6', '#4c1d95'];
@@ -10,20 +11,17 @@ const ReturnAnalytics = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMetrics = async () => {
+    const loadMetrics = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/seller/metrics`);
-        if (response.ok) {
-          const data = await response.json();
-          setMetrics(data);
-        }
+        const data = await getSellerMetrics();
+        setMetrics(data);
       } catch (err) {
         console.error(err);
       } finally {
         setLoading(false);
       }
     };
-    fetchMetrics();
+    loadMetrics();
   }, []);
 
   const pieData = metrics ? [

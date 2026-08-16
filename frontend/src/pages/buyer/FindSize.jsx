@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { User, Ruler, Camera, ShieldCheck, UploadCloud, ArrowLeft, CheckCircle } from 'lucide-react';
+import { uploadBodyPhoto, getUserProfile, recommendSize } from '../../lib/api';
 import styles from './FindSize.module.css';
 
 const FindSize = () => {
@@ -30,17 +31,7 @@ const FindSize = () => {
     setStatus('Uploading and securing your photo...');
     
     try {
-      const formData = new FormData();
-      formData.append('body_image', file);
-      
-      const uploadRes = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/upload-body-photo`, {
-        method: 'POST',
-        body: formData
-      });
-      
-      if (!uploadRes.ok) throw new Error('Failed to upload photo.');
-      
-      const uploadData = await uploadRes.json();
+      const uploadData = await uploadBodyPhoto(file);
       
       if (uploadData.success) {
         setStatus('Measurements extracted successfully. Proceeding to recommendation...');
@@ -51,11 +42,11 @@ const FindSize = () => {
           executeRecommendation(uploadData.measurements);
         }, 1500);
       } else {
-        throw new Error('Vision extraction failed.');
+        throw new Error(uploadData.message || 'Vision extraction failed.');
       }
     } catch (err) {
       console.error(err);
-      alert(err.message);
+      alert(err.message || 'Error processing photo.');
       setAnalyzing(false);
     }
   };
@@ -69,16 +60,17 @@ const FindSize = () => {
 
         if (method === 'profile') {
             setStatus('Fetching your secure Size Profile...');
-            const profileRes = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/profile/1`);
-            if (profileRes.ok) {
-                const profileData = await profileRes.json();
-                if (profileData.success && profileData.profile) {
-                    const p = profileData.profile;
-                    if (p.height_cm) measurements.height = p.height_cm;
-                    if (p.weight_kg) measurements.weight = p.weight_kg;
-                    if (p.chest_cm) measurements.chest = p.chest_cm;
-                    if (p.waist_cm) measurements.waist = p.waist_cm;
-                }
+            try {
+              const profileData = await getUserProfile(1);
+              if (profileData.success && profileData.profile) {
+                  const p = profileData.profile;
+                  if (p.height_cm) measurements.height = p.height_cm;
+                  if (p.weight_kg) measurements.weight = p.weight_kg;
+                  if (p.chest_cm) measurements.chest = p.chest_cm;
+                  if (p.waist_cm) measurements.waist = p.waist_cm;
+              }
+            } catch (pErr) {
+              console.warn('Profile fetch note:', pErr);
             }
         }
         
@@ -93,13 +85,13 @@ const FindSize = () => {
   const executeRecommendation = async (m) => {
     try {
         setStatus('Analyzing garment measurements...');
-        await new Promise(r => setTimeout(r, 800));
+        await new Promise(r => setTimeout(r, 600));
         
         setStatus('Comparing your body profile to garment specs...');
-        await new Promise(r => setTimeout(r, 800));
+        await new Promise(r => setTimeout(r, 600));
         
         setStatus('Matching against historical fit feedback...');
-        await new Promise(r => setTimeout(r, 800));
+        await new Promise(r => setTimeout(r, 600));
         
         // Pass standard fallback values if specific keys are missing
         const h = m.height_cm || m.height || 170.0;
@@ -107,24 +99,14 @@ const FindSize = () => {
         const c = m.chest_cm || m.chest || 96.0;
         const wa = m.waist_cm || m.waist || 82.0;
 
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/recommend-size`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                product_id: productId,
-                user_id: 1, // Mock user ID
-                height: h,
-                weight: w,
-                chest: c,
-                waist: wa
-            })
+        const data = await recommendSize({
+            product_id: productId,
+            user_id: 1, // Mock user ID
+            height: h,
+            weight: w,
+            chest: c,
+            waist: wa
         });
-        
-        if (!response.ok) {
-            throw new Error('Failed to get recommendation from the server.');
-        }
-        
-        const data = await response.json();
         
         setStatus('Recommendation generated!');
         setTimeout(() => {

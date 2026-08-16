@@ -5,9 +5,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Dict, Any, Optional
 from app.database import get_db
 from app.models.product import Product
+from app.models.size_chart import SizeChart
 
 router = APIRouter()
 
+@router.get("", include_in_schema=False)
 @router.get("/")
 async def get_buyer_products(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Product).options(selectinload(Product.size_charts)))
@@ -15,21 +17,19 @@ async def get_buyer_products(db: AsyncSession = Depends(get_db)):
     
     response = []
     for p in products:
-        # Only show products that have a name and size charts
-        has_size_charts = bool(p.size_charts and len(p.size_charts) > 0)
-        
-        if has_size_charts:
-            response.append({
-                "id": p.id,
-                "name": p.name or "Unnamed Product",
-                "brand": p.brand or "Unknown Brand",
-                "category": p.category or "Apparel",
-                "image_path": p.image_path,
-                "price": 45.00 # Placeholder for MVP
-            })
+        # Show products that exist
+        response.append({
+            "id": p.id,
+            "name": p.name or "Unnamed Product",
+            "brand": p.brand or "Unknown Brand",
+            "category": p.category or "Apparel",
+            "image_path": p.image_path,
+            "price": 45.00 # Placeholder for MVP
+        })
         
     return response
 
+@router.get("/{product_id}/", include_in_schema=False)
 @router.get("/{product_id}")
 async def get_buyer_product_details(product_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Product).filter(Product.id == product_id).options(selectinload(Product.size_charts)))
@@ -46,9 +46,10 @@ async def get_buyer_product_details(product_id: int, db: AsyncSession = Depends(
         "fabric": p.fabric,
         "image_path": p.image_path,
         "price": 45.00, # Placeholder for MVP
-        "available_sizes": [sc.size for sc in p.size_charts] if p.size_charts else []
+        "available_sizes": [sc.size for sc in p.size_charts] if p.size_charts else ["S", "M", "L", "XL"]
     }
 
+@router.post("/feedback/", include_in_schema=False)
 @router.post("/feedback")
 async def submit_feedback(feedback_in: dict, db: AsyncSession = Depends(get_db)):
     from app.models.feedback import Feedback
@@ -65,3 +66,4 @@ async def submit_feedback(feedback_in: dict, db: AsyncSession = Depends(get_db))
     db.add(new_fb)
     await db.commit()
     return {"success": True, "message": "Feedback recorded successfully."}
+

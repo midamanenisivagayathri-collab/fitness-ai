@@ -9,6 +9,7 @@ from app.models.feedback import Feedback
 
 router = APIRouter()
 
+@router.get("/metrics/", include_in_schema=False)
 @router.get("/metrics")
 async def get_seller_metrics(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
     # 1. Total SKUs uploaded by sellers

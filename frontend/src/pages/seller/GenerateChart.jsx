@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { UploadCloud, CheckCircle2, AlertTriangle, FileText, Image as ImageIcon, Ruler, Zap } from 'lucide-react';
+import { uploadProduct } from '../../lib/api';
 import styles from './GenerateChart.module.css';
 
 const GenerateChart = () => {
@@ -61,23 +62,7 @@ const GenerateChart = () => {
         formData.append('garment_images', file);
       });
 
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/upload-product`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        let errorMsg = 'Upload failed';
-        try {
-          const errorData = await response.json();
-          errorMsg = `Server error: ${JSON.stringify(errorData)}`;
-        } catch (e) {
-          errorMsg = `Server error: ${response.statusText}`;
-        }
-        throw new Error(errorMsg);
-      }
-
-      const data = await response.json();
+      const data = await uploadProduct(formData);
       setAnalysisResult(data);
       setFinished(true);
     } catch (error) {

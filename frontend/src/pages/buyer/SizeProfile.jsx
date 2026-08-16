@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, Check } from 'lucide-react';
+import { getBrands, updateUserProfile } from '../../lib/api';
 import styles from './SizeProfile.module.css';
 
 const STEPS = ['Height', 'Weight', 'Measurements', 'Body Shape', 'Fit', 'Brands'];
@@ -22,18 +23,17 @@ const SizeProfile = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchBrands = async () => {
+    const fetchBrandList = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/brands`);
-        const data = await response.json();
-        if (data.success) {
+        const data = await getBrands();
+        if (data.success && data.brands) {
           setAvailableBrands(data.brands);
         }
       } catch (err) {
         console.error('Failed to fetch brands:', err);
       }
     };
-    fetchBrands();
+    fetchBrandList();
   }, []);
 
   const handleNext = async () => {
@@ -53,11 +53,7 @@ const SizeProfile = () => {
           preferred_fit: profile.fit,
           trusted_brands: profile.trusted_brands
         };
-        await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/profile`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        await updateUserProfile(payload);
       } catch (err) {
         console.error('Failed to save profile:', err);
       }

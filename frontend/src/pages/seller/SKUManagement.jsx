@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { getSellerProducts } from '../../lib/api';
 import styles from './SKUManagement.module.css';
 
 const SKUManagement = () => {
@@ -13,14 +14,10 @@ const SKUManagement = () => {
   };
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    const loadProducts = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/seller/products`);
-        if (!response.ok) {
-          throw new Error('Failed to fetch products');
-        }
-        const data = await response.json();
-        setProducts(data);
+        const data = await getSellerProducts();
+        setProducts(data || []);
       } catch (err) {
         console.error(err);
         setError(err.message);
@@ -29,7 +26,7 @@ const SKUManagement = () => {
       }
     };
 
-    fetchProducts();
+    loadProducts();
   }, []);
 
   return (

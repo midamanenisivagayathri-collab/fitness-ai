@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowDown, ArrowUp, Minus, Activity } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { getSellerMetrics } from '../../lib/api';
 import styles from './SellerDashboard.module.css';
 
 const SellerDashboard = () => {
@@ -8,20 +9,17 @@ const SellerDashboard = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchMetrics = async () => {
+    const loadMetrics = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/seller/metrics`);
-        if (response.ok) {
-          const data = await response.json();
-          setMetrics(data);
-        }
+        const data = await getSellerMetrics();
+        setMetrics(data);
       } catch (err) {
         console.error(err);
       } finally {
         setLoading(false);
       }
     };
-    fetchMetrics();
+    loadMetrics();
   }, []);
 
   const returnData = metrics ? [

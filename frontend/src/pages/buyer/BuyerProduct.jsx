@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
+import { fetchBuyerProductDetails, getImageUrl } from '../../lib/api';
 import styles from './BuyerProduct.module.css';
 
 const BuyerProduct = () => {
@@ -11,11 +12,9 @@ const BuyerProduct = () => {
   const [selectedSize, setSelectedSize] = useState('');
 
   useEffect(() => {
-    const fetchProductDetails = async () => {
+    const loadProductDetails = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/buyer/products/${id}`);
-        if (!response.ok) throw new Error('Failed to fetch product details');
-        const data = await response.json();
+        const data = await fetchBuyerProductDetails(id);
         setProduct(data);
       } catch (err) {
         console.error('Error fetching product:', err);
@@ -23,7 +22,7 @@ const BuyerProduct = () => {
         setLoading(false);
       }
     };
-    if (id) fetchProductDetails();
+    if (id) loadProductDetails();
   }, [id]);
 
   if (loading) {
@@ -54,7 +53,7 @@ const BuyerProduct = () => {
         <div className={styles.gallery} style={{ flex: '1', maxWidth: '600px', background: 'var(--color-surface-hover)', borderRadius: '16px', overflow: 'hidden' }}>
           {product.image_path ? (
             <img 
-              src={`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/${product.image_path.replace(/\\/g, '/')}`} 
+              src={getImageUrl(product.image_path)} 
               alt={product.name}
               style={{ width: '100%', height: 'auto', display: 'block' }}
             />

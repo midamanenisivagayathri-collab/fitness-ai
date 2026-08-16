@@ -12,6 +12,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Store, ArrowRight, Star } from 'lucide-react';
+import { fetchBuyerProducts, getImageUrl } from '../../lib/api';
 import styles from './BuyerDashboard.module.css';
 
 const BuyerDashboard = () => {
@@ -19,19 +20,17 @@ const BuyerDashboard = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    const loadProducts = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/buyer/products`);
-        if (!response.ok) throw new Error('Failed to fetch products');
-        const data = await response.json();
-        setProducts(data);
+        const data = await fetchBuyerProducts();
+        setProducts(data || []);
       } catch (err) {
         console.error('Error fetching products:', err);
       } finally {
         setLoading(false);
       }
     };
-    fetchProducts();
+    loadProducts();
   }, []);
 
   return (
@@ -71,11 +70,11 @@ const BuyerDashboard = () => {
           <div className={styles.productGrid} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '2rem', padding: '1rem' }}>
             {products.map(product => (
               <Link to={`/buyer/product/${product.id}`} key={product.id} style={{ textDecoration: 'none', color: 'inherit' }}>
-                <div className={styles.productCard} style={{ background: 'var(--color-surface)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 6px rgba(0,0,0,0.05)', transition: 'transform 0.2s', ':hover': { transform: 'translateY(-4px)' } }}>
+                <div className={styles.productCard} style={{ background: 'var(--color-surface)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 4px 6px rgba(0,0,0,0.05)', transition: 'transform 0.2s' }}>
                   <div style={{ height: '300px', width: '100%', background: 'var(--color-surface-hover)', overflow: 'hidden' }}>
                     {product.image_path ? (
                       <img 
-                        src={`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/${product.image_path.replace(/\\/g, '/')}`} 
+                        src={getImageUrl(product.image_path)} 
                         alt={product.name}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />

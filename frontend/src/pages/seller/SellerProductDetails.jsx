@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { getSellerProductDetails } from '../../lib/api';
 import styles from './SKUManagement.module.css';
 
 const SellerProductDetails = () => {
@@ -10,19 +11,17 @@ const SellerProductDetails = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchDetails = async () => {
+    const loadDetails = async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'}/api/seller/products/${id}`);
-        if (!res.ok) throw new Error('Product not found or failed to load');
-        const data = await res.json();
+        const data = await getSellerProductDetails(id);
         setProduct(data);
       } catch (err) {
-        setError(err.message);
+        setError(err.message || 'Product not found or failed to load');
       } finally {
         setLoading(false);
       }
     };
-    fetchDetails();
+    if (id) loadDetails();
   }, [id]);
 
   if (loading) return <div style={{ padding: '2rem' }}>Loading product details...</div>;

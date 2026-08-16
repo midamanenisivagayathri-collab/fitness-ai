@@ -26,6 +26,7 @@ class ProfileUpdate(BaseModel):
     preferred_fit: Optional[str] = None
     trusted_brands: Optional[List[TrustedBrandCreate]] = None
 
+@router.post("/", include_in_schema=False)
 @router.post("")
 async def update_profile(profile_in: ProfileUpdate, db: AsyncSession = Depends(get_db)):
     # Simple unauthenticated route for MVP (user_id passed in payload)
@@ -76,6 +77,7 @@ async def update_profile(profile_in: ProfileUpdate, db: AsyncSession = Depends(g
     await db.commit()
     return {"success": True, "message": "Profile updated successfully"}
 
+@router.get("/{user_id}/", include_in_schema=False)
 @router.get("/{user_id}")
 async def get_profile(user_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(UserProfile).filter(UserProfile.user_id == user_id).options(selectinload(UserProfile.trusted_brands)))

@@ -16,6 +16,7 @@ def get_return_rate_from_dataset(category: str, brand: str) -> Optional[float]:
     # For now, return None to indicate insufficient data.
     return None
 
+@router.get("", include_in_schema=False)
 @router.get("/")
 async def get_seller_products(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Product).options(selectinload(Product.size_charts)))
@@ -60,6 +61,7 @@ async def get_seller_products(db: AsyncSession = Depends(get_db)):
         
     return response
 
+@router.get("/{product_id}/", include_in_schema=False)
 @router.get("/{product_id}")
 async def get_seller_product_details(product_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Product).filter(Product.id == product_id).options(selectinload(Product.size_charts)))

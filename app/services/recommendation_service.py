@@ -40,9 +40,9 @@ class RecommendationService:
             
             result = await db.execute(select(UserProfile).filter(UserProfile.user_id == user_id).options(selectinload(UserProfile.trusted_brands)))
             profile = result.scalars().first()
-            if profile and profile.trusted_brands:
+            if profile and profile.trusted_brands and product_data.brand:
                 for tb in profile.trusted_brands:
-                    if tb.brand_name.lower() == product_data.brand.lower():
+                    if tb.brand_name and tb.brand_name.lower() == product_data.brand.lower():
                         # We have a trusted brand match!
                         recommended_size = tb.size_label
                         confidence = 0.99
