@@ -31,8 +31,9 @@ async def init_and_migrate_db():
             # 1. Create any missing tables
             await conn.run_sync(Base.metadata.create_all)
             
-            # 2. Check for SQLite specific missing columns in existing tables and add them
-            if "sqlite" in settings.database_url:
+            # 2. Check and add missing columns dynamically
+            db_url = settings.async_database_url.lower()
+            if "sqlite" in db_url:
                 # Check products table columns
                 result = await conn.execute(text("PRAGMA table_info(products);"))
                 existing_cols = {row[1] for row in result.fetchall()}
@@ -58,6 +59,19 @@ async def init_and_migrate_db():
                     await conn.execute(text("ALTER TABLE user_profiles ADD COLUMN chest_cm FLOAT;"))
                 if "waist_cm" not in up_cols:
                     await conn.execute(text("ALTER TABLE user_profiles ADD COLUMN waist_cm FLOAT;"))
+            elif "postgres" in db_url:
+                try:
+                    await conn.execute(text("ALTER TABLE products ADD COLUMN IF NOT EXISTS name VARCHAR;"))
+                    await conn.execute(text("ALTER TABLE products ADD COLUMN IF NOT EXISTS stretch_percent FLOAT;"))
+                    await conn.execute(text("ALTER TABLE products ADD COLUMN IF NOT EXISTS fit_type VARCHAR;"))
+                    await conn.execute(text("ALTER TABLE products ADD COLUMN IF NOT EXISTS tech_pack_path VARCHAR;"))
+                    await conn.execute(text("ALTER TABLE products ADD COLUMN IF NOT EXISTS garment_analysis VARCHAR;"))
+                    await conn.execute(text("ALTER TABLE products ADD COLUMN IF NOT EXISTS measurement_source VARCHAR;"))
+                    await conn.execute(text("ALTER TABLE products ADD COLUMN IF NOT EXISTS measurement_status VARCHAR;"))
+                    await conn.execute(text("ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS chest_cm FLOAT;"))
+                    await conn.execute(text("ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS waist_cm FLOAT;"))
+                except Exception as pg_err:
+                    logger.warning(f"Postgres column migration note: {pg_err}")
                     
         # 3. Seed demo products and initial user if database is completely empty
         async with AsyncSessionLocal() as session:

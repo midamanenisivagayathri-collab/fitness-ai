@@ -28,7 +28,7 @@ async def global_exception_handler(request: Request, exc: Exception):
         status_code=500,
         content={
             "success": False, 
-            "message": "An internal server error occurred", 
+            "message": f"Server Error: {str(exc)}", 
             "error_code": "INTERNAL_SERVER_ERROR"
         }
     )
